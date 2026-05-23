@@ -73,6 +73,9 @@ export class ProfileManager {
                 { key: 'nback', extract: d => d.maxLevel, higherIsBetter: true },
                 { key: 'corsi', extract: d => d.maxSpan, higherIsBetter: true },
             ],
+            'Visuospatial Reasoning': [
+                { key: 'mental-rotation', extract: d => d.accuracy, higherIsBetter: true },
+            ],
         };
 
         // REFERENCE_PROFILES define the expected z-score shape for four
@@ -95,6 +98,7 @@ export class ProfileManager {
                 'Executive Function': -0.8,
                 'Inhibitory Control': -1.5,
                 'Memory': -0.5,
+                'Visuospatial Reasoning': 0,
                 description: 'Attention/Executive pattern: Disproportionately weak inhibitory control with variable processing speed. Impulsive errors outweigh memory difficulties.',
             },
             'TBI (Frontal)': {
@@ -102,6 +106,7 @@ export class ProfileManager {
                 'Executive Function': -1.5,
                 'Inhibitory Control': -1.0,
                 'Memory': -0.7,
+                'Visuospatial Reasoning': -1.2,
                 description: 'Frontal injury pattern: Executive function and set-shifting are most impaired. Perseverative errors on Card Sort are a hallmark.',
             },
             'Age-Related Decline': {
@@ -109,6 +114,7 @@ export class ProfileManager {
                 'Executive Function': -0.6,
                 'Inhibitory Control': -0.3,
                 'Memory': -1.0,
+                'Visuospatial Reasoning': -0.7,
                 description: 'Age-related pattern: Broadly slowed processing speed with gradual memory encoding decline. Inhibitory control relatively preserved.',
             },
             'Transient Impairment': {
@@ -116,6 +122,7 @@ export class ProfileManager {
                 'Executive Function': -1.0,
                 'Inhibitory Control': -1.0,
                 'Memory': -1.0,
+                'Visuospatial Reasoning': -1.0,
                 description: 'Global/transient pattern: All domains equally depressed. Consistent with temporary states (fatigue, substance effects). Expect improvement on retest.',
             },
         };
