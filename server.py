@@ -16,7 +16,7 @@ import time
 from collections import defaultdict
 from datetime import timedelta
 
-from flask import Flask, jsonify, request, send_from_directory, session
+from flask import Flask, Response, jsonify, request, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from rummy5000.app import DB_PATH, init_db, rummy_bp
@@ -114,10 +114,51 @@ app.register_blueprint(rummy_bp, url_prefix='/rummy5000')
 
 DODDGAMES_ROOT = os.path.dirname(os.path.abspath(__file__))
 
+# Cache-bust asset URLs: the HTML is rewritten at startup to append
+# `?v=<VERSION>` to every <link href="...css"> and <script src="...js"> URL.
+# Railway sets RAILWAY_GIT_COMMIT_SHA on each deploy, so a new deploy produces
+# new asset URLs and browsers fetch fresh files. Falls back to a startup
+# timestamp in local dev. Static asset responses also carry no-cache so JS
+# module imports (which the browser resolves separately) revalidate on reload.
+VERSION = (
+    os.environ.get('RAILWAY_GIT_COMMIT_SHA')
+    or os.environ.get('GIT_COMMIT')
+    or str(int(time.time()))
+)[:12]
+
+_ASSET_URL_RE = re.compile(
+    r'(<(?:link[^>]+href|script[^>]+src)=["\'])([^"\']+\.(?:css|js))(["\'])'
+)
+
+
+def _bust_asset_urls(html, version):
+    def sub(m):
+        pre, url, post = m.groups()
+        sep = '&' if '?' in url else '?'
+        return f'{pre}{url}{sep}v={version}{post}'
+    return _ASSET_URL_RE.sub(sub, html)
+
+
+def _load_html(relpath):
+    with open(os.path.join(DODDGAMES_ROOT, relpath), encoding='utf-8') as f:
+        return _bust_asset_urls(f.read(), VERSION)
+
+
+INDEX_HTML = _load_html('index.html')
+REVERSI_HTML = _load_html('reversi/index.html')
+
+
+def _no_cache(resp):
+    """Force the browser to revalidate this asset with the server on every
+    load. Combined with Flask's default ETag headers, repeat visits get
+    304 Not Modified until the file actually changes."""
+    resp.headers['Cache-Control'] = 'no-cache, must-revalidate'
+    return resp
+
 
 @app.route('/')
 def doddgames_index():
-    return send_from_directory(DODDGAMES_ROOT, 'index.html')
+    return _no_cache(Response(INDEX_HTML, mimetype='text/html'))
 
 
 @app.route('/manifest.json')
@@ -137,24 +178,24 @@ def icon_512():
 
 @app.route('/css/<path:path>')
 def doddgames_css(path):
-    return send_from_directory(os.path.join(DODDGAMES_ROOT, 'css'), path)
+    return _no_cache(send_from_directory(os.path.join(DODDGAMES_ROOT, 'css'), path))
 
 
 @app.route('/js/<path:path>')
 def doddgames_js(path):
-    return send_from_directory(os.path.join(DODDGAMES_ROOT, 'js'), path)
+    return _no_cache(send_from_directory(os.path.join(DODDGAMES_ROOT, 'js'), path))
 
 
 # ── Reversi static file serving ───────────────────────
 
 @app.route('/reversi/')
 def reversi_index():
-    return send_from_directory(os.path.join(DODDGAMES_ROOT, 'reversi'), 'index.html')
+    return _no_cache(Response(REVERSI_HTML, mimetype='text/html'))
 
 
 @app.route('/reversi/<path:path>')
 def reversi_static(path):
-    return send_from_directory(os.path.join(DODDGAMES_ROOT, 'reversi'), path)
+    return _no_cache(send_from_directory(os.path.join(DODDGAMES_ROOT, 'reversi'), path))
 
 
 # ── Database helper ───────────────────────────────────

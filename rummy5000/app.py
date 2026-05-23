@@ -11,7 +11,7 @@ import sqlite3
 import time
 import uuid
 
-from flask import Blueprint, jsonify, render_template, request, session
+from flask import Blueprint, jsonify, make_response, render_template, request, session
 
 from .game.ai import AIPlayer
 from .game.deck import Card
@@ -23,6 +23,14 @@ logger = logging.getLogger(__name__)
 
 DB_PATH = os.environ.get('DATABASE_PATH',
     os.path.join(os.path.dirname(__file__), 'db', 'rummy5000.db'))
+
+# Asset cache-buster: matches the scheme in server.py. New Railway deploy =
+# new commit SHA = new asset URLs, so browsers fetch fresh CSS/JS.
+VERSION = (
+    os.environ.get('RAILWAY_GIT_COMMIT_SHA')
+    or os.environ.get('GIT_COMMIT')
+    or str(int(time.time()))
+)[:12]
 
 # ── Database init ──────────────────────────────────────
 
@@ -106,11 +114,22 @@ rummy_bp = Blueprint('rummy', __name__,
                      static_url_path='/static')
 
 
+@rummy_bp.after_request
+def _rummy_no_cache(response):
+    """Force browsers to revalidate Rummy 5000 assets each load so deploys
+    are visible immediately. setdefault keeps explicit Cache-Control values
+    (set elsewhere) intact."""
+    response.headers.setdefault('Cache-Control', 'no-cache, must-revalidate')
+    return response
+
+
 # ── Frontend ───────────────────────────────────────────
 
 @rummy_bp.route('/')
 def index():
-    return render_template('index.html')
+    resp = make_response(render_template('index.html', version=VERSION))
+    resp.headers['Cache-Control'] = 'no-cache, must-revalidate'
+    return resp
 
 
 # ── Profile endpoints ──────────────────────────────────
