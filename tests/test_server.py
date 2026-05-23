@@ -318,3 +318,43 @@ def test_health_check(client):
     resp = client.get("/health")
     assert resp.status_code == 200
     assert resp.get_json() == {"status": "ok"}
+
+
+# ── 11. Cache-busting and no-cache headers ────────────────────────────────
+
+def test_index_html_has_versioned_css_link(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    body = resp.get_data(as_text=True)
+    assert 'href="css/styles.css?v=' in body
+
+
+def test_index_html_has_versioned_js_link(client):
+    resp = client.get("/")
+    body = resp.get_data(as_text=True)
+    assert 'src="js/app.js?v=' in body
+
+
+def test_index_response_is_no_cache(client):
+    resp = client.get("/")
+    assert "no-cache" in resp.headers.get("Cache-Control", "")
+
+
+def test_css_response_is_no_cache(client):
+    resp = client.get("/css/styles.css")
+    assert resp.status_code == 200
+    assert "no-cache" in resp.headers.get("Cache-Control", "")
+
+
+def test_js_response_is_no_cache(client):
+    resp = client.get("/js/app.js")
+    assert resp.status_code == 200
+    assert "no-cache" in resp.headers.get("Cache-Control", "")
+
+
+def test_reversi_index_has_versioned_assets(client):
+    resp = client.get("/reversi/")
+    body = resp.get_data(as_text=True)
+    # Reversi loads its own styles.css and app.js relative to /reversi/.
+    assert '.css?v=' in body
+    assert '.js?v=' in body
