@@ -8,6 +8,9 @@ DoddGames.html
 bouncyballs.html
 game.js
 
+# Node
+node_modules/
+
 # Python
 __pycache__/
 *.pyc
