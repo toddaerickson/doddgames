@@ -24,7 +24,7 @@
      ═══════════════════════════════════════════════════════════════ -->
 
 <!-- ═══════════ LANDING ═══════════ -->
-<!-- Root page: header controls, 4 domain sections, analytics row, and score history. -->
+<!-- Root page: header controls, 5 domain sections, analytics row, and score history. -->
 <div id="landing">
     <!-- Header: app title, sound toggle, settings gear, and profile shortcut. -->
     <div class="landing-header">
@@ -47,7 +47,7 @@
         <button class="settings-toggle" id="settings-toggle" title="Settings">&#9881;</button>
         <button class="profile-btn" id="profile-btn" title="Cognitive Profile">&#128202; Profile</button>
     </div>
-    <p class="subtitle">Cognitive assessment &amp; training across 4 neuropsychological domains</p>
+    <p class="subtitle">Cognitive assessment &amp; training across 5 neuropsychological domains</p>
 
     <!-- Settings Panel: shown/hidden by the gear button; currently only age-bracket normalization. -->
     <div class="settings-panel" id="settings-panel">
@@ -263,6 +263,27 @@
                 <p>Watch a sequence of blocks light up, then tap them in the same order. Measures visuospatial sequence span.</p>
                 <div class="duration">5 minutes &middot; Visuospatial Memory</div>
                 <div class="card-best" id="card-best-corsi">
+                    <span class="best-label">Best:</span>
+                    <span class="best-value">--</span>
+                    <canvas class="card-sparkline" width="80" height="24"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── DOMAIN 5: Visuospatial Reasoning ── -->
+    <div class="domain-section">
+        <div class="domain-header">
+            <h2>Visuospatial Reasoning</h2>
+            <span class="domain-desc">Mental rotation and spatial transformation</span>
+        </div>
+        <div class="domain-cards">
+            <div class="card" onclick="app.startGame('mental-rotation')">
+                <div class="icon">&#128260;</div>
+                <h2>Mental Rotation</h2>
+                <p>Decide whether two figures are the same shape or mirror images. RT scales with rotation angle (the Shepard slope).</p>
+                <div class="duration">5 minutes &middot; Spatial Reasoning</div>
+                <div class="card-best" id="card-best-mental-rotation">
                     <span class="best-label">Best:</span>
                     <span class="best-value">--</span>
                     <canvas class="card-sparkline" width="80" height="24"></canvas>
@@ -714,6 +735,35 @@
     <p class="schulte-instruction" id="corsi-instruction">Watch the blocks light up, then tap them in the same order.</p>
     <div class="corsi-area">
         <div class="corsi-board" id="corsi-board"></div>
+    </div>
+</div>
+
+<!-- ═══════════ MENTAL ROTATION ═══════════ -->
+<!-- Visuospatial Reasoning — chiral polygons; decide same vs mirror across rotation. -->
+<div id="mental-rotation-screen" class="game-screen">
+    <div class="top-bar">
+        <button class="back-btn" onclick="app.goHome()">&#8592; Back</button>
+        <h2>Mental Rotation</h2>
+        <div class="timer-display" id="mental-rotation-timer" role="timer" aria-live="off" aria-label="Time remaining">5:00</div>
+        <button class="fullscreen-btn" id="fs-btn-mental-rotation" title="Fullscreen" aria-label="Toggle fullscreen">&#x26F6;</button>
+    </div>
+    <div class="stats-row">
+        <div class="stat"><div class="label">Trials</div><div class="value" id="mrot-trial" role="status" aria-live="polite">0</div></div>
+        <div class="stat"><div class="label">Correct</div><div class="value" id="mrot-correct" role="status" aria-live="polite">0</div></div>
+        <div class="stat"><div class="label">Accuracy</div><div class="value" id="mrot-accuracy" role="status" aria-live="polite">--</div></div>
+        <div class="stat"><div class="label">Avg RT</div><div class="value" id="mrot-rt" role="status" aria-live="polite">--</div></div>
+    </div>
+    <p class="schulte-instruction">Is the right figure the <strong>same</strong> shape rotated, or a <strong>mirror</strong>? Press <strong>S</strong> for same, <strong>M</strong> for mirror.</p>
+    <div class="mrot-area">
+        <div class="mrot-board" id="mrot-board">
+            <div class="mrot-shape" id="mrot-reference"></div>
+            <div class="mrot-divider"></div>
+            <div class="mrot-shape" id="mrot-test"></div>
+        </div>
+        <div class="mrot-buttons">
+            <button class="mrot-btn" id="mrot-same-btn">Same (S)</button>
+            <button class="mrot-btn" id="mrot-mirror-btn">Mirror (M)</button>
+        </div>
     </div>
 </div>
 

@@ -769,6 +769,74 @@ a.card-link { text-decoration: none; color: inherit; }
 .corsi-block.lit { background: var(--accent); border-color: var(--accent); transform: scale(1.08); }
 .corsi-block.tapped { background: var(--accent-soft); border-color: var(--accent); }
 
+/* ═══════════════════════════════════════════
+   MENTAL ROTATION
+   Two SVG shape containers side-by-side with a thin divider. The shapes
+   inherit `color` so a single CSS color drives the polygon fill; the
+   board flashes border on correct/wrong feedback.
+   ═══════════════════════════════════════════ */
+.mrot-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.mrot-board {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    width: min(90vw, 620px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.1s;
+    color: var(--accent);
+}
+
+.mrot-board.feedback-correct { border-color: var(--good); }
+.mrot-board.feedback-wrong { border-color: var(--bad); }
+
+.mrot-shape {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mrot-divider {
+    width: 1px;
+    height: 160px;
+    background: var(--border);
+}
+
+.mrot-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.mrot-btn {
+    padding: 0.75rem 1.6rem;
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.mrot-btn:hover { border-color: var(--accent); }
+.mrot-btn:active { background: var(--accent-soft); }
+
+
 .nback-grid.feedback-fa { border-color: var(--bad); animation: shake 0.3s; }
 
 /* ── Trail Making B ─────────────────────────── */
