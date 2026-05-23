@@ -118,6 +118,9 @@ export class ScoreManager {
         } else if (game === 'nback') {
             const levels = entries.map(e => e.data && e.data.maxLevel).filter(l => l != null);
             return levels.length > 0 ? Math.max(...levels) : null;
+        } else if (game === 'corsi') {
+            const spans = entries.map(e => e.data && e.data.maxSpan).filter(s => s != null);
+            return spans.length > 0 ? Math.max(...spans) : null;
         }
         return null;
     }
@@ -148,6 +151,8 @@ export class ScoreManager {
                 return entry.data.maxSpan;
             case 'nback':
                 return entry.data.maxLevel;
+            case 'corsi':
+                return entry.data.maxSpan;
             default:
                 return null;
         }
@@ -302,6 +307,7 @@ export class ScoreManager {
             { key: 'cpt', unit: '%', label: 'Best Accuracy', format: v => v + '%' },
             { key: 'digit-span', unit: '', label: 'Best Span', format: v => '' + v },
             { key: 'nback', unit: '', label: 'Best Level', format: v => v + '-back' },
+            { key: 'corsi', unit: '', label: 'Best Span', format: v => '' + v },
         ];
 
         ALL_GAMES.forEach(g => {
@@ -338,6 +344,7 @@ export class ScoreManager {
             { key: 'cpt', name: 'CPT', metric: 'Avg Accuracy', unit: '%', color: '#ff9800', format: v => Math.round(v) + '%' },
             { key: 'digit-span', name: 'Digit Span', metric: 'Avg Max Span', unit: '', color: '#e040fb', format: v => v.toFixed(1) },
             { key: 'nback', name: 'N-Back', metric: 'Avg Max Level', unit: '', color: '#00bcd4', format: v => v.toFixed(1) },
+            { key: 'corsi', name: 'Corsi', metric: 'Avg Max Span', unit: '', color: '#4f8cff', format: v => v.toFixed(1) },
         ];
 
         games.forEach(g => {
@@ -415,7 +422,7 @@ export class ScoreManager {
             'trails-a': 'Trails A', gonogo: 'Go/No-Go',
             'trails-b': 'Trails B', 'card-sort': 'Card Sort', tower: 'Tower',
             'symbol-digit': 'Symbol Digit', 'word-list': 'Word List', cpt: 'CPT',
-            'digit-span': 'Digit Span', nback: 'N-Back'
+            'digit-span': 'Digit Span', nback: 'N-Back', corsi: 'Corsi'
         };
 
         history.forEach(entry => {

@@ -725,6 +725,50 @@ a.card-link { text-decoration: none; color: inherit; }
 }
 
 .nback-grid.feedback-hit { border-color: var(--good); }
+
+/* ═══════════════════════════════════════════
+   CORSI BLOCK-TAPPING
+   Nine blocks at asymmetric (x%, y%) coordinates inside a board container.
+   The irregular layout defeats grid-based encoding strategies; positions are
+   set inline by the game module at init.
+   ═══════════════════════════════════════════ */
+.corsi-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    width: 100%;
+}
+
+.corsi-board {
+    position: relative;
+    width: min(85vw, 520px);
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.1s;
+}
+
+.corsi-board.showing { cursor: default; }
+.corsi-board.feedback-correct { border-color: var(--good); }
+.corsi-board.feedback-wrong { border-color: var(--bad); }
+
+.corsi-block {
+    position: absolute;
+    width: 13%;
+    aspect-ratio: 1 / 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.08s, transform 0.08s, border-color 0.08s;
+}
+
+.corsi-board.showing .corsi-block { cursor: default; }
+.corsi-block.lit { background: var(--accent); border-color: var(--accent); transform: scale(1.08); }
+.corsi-block.tapped { background: var(--accent-soft); border-color: var(--accent); }
+
 .nback-grid.feedback-fa { border-color: var(--bad); animation: shake 0.3s; }
 
 /* ── Trail Making B ─────────────────────────── */

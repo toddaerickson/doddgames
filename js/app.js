@@ -28,6 +28,7 @@ import { WordListGame } from './games/word-list.js';
 import { CPTGame } from './games/cpt.js';
 import { DigitSpanGame } from './games/digit-span.js';
 import { NBackGame } from './games/nback.js';
+import { CorsiGame } from './games/corsi.js';
 import { ProfileManager } from './profile.js';
 
 class App {
@@ -54,6 +55,7 @@ class App {
         this.cpt = new CPTGame(this);
         this.digitSpan = new DigitSpanGame(this);
         this.nback = new NBackGame(this);
+        this.corsi = new CorsiGame(this);
         this.profile = new ProfileManager(this.scores);
 
         this._wasRunningBeforeHide = false;
@@ -72,6 +74,7 @@ class App {
             'cpt': this.cpt,
             'digit-span': this.digitSpan,
             'nback': this.nback,
+            'corsi': this.corsi,
         };
 
         // Sound toggle
