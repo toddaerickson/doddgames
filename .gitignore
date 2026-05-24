@@ -11,6 +11,11 @@ game.js
 # Node
 node_modules/
 
+# Playwright
+playwright-report/
+test-results/
+.playwright/
+
 # Python
 __pycache__/
 *.pyc
