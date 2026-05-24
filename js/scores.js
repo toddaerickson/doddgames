@@ -124,6 +124,9 @@ export class ScoreManager {
         } else if (game === 'mental-rotation') {
             const accs = entries.map(e => e.data && e.data.accuracy).filter(a => a != null);
             return accs.length > 0 ? Math.max(...accs) : null;
+        } else if (game === 'hidden-figures') {
+            const accs = entries.map(e => e.data && e.data.accuracy).filter(a => a != null);
+            return accs.length > 0 ? Math.max(...accs) : null;
         }
         return null;
     }
@@ -157,6 +160,8 @@ export class ScoreManager {
             case 'corsi':
                 return entry.data.maxSpan;
             case 'mental-rotation':
+                return entry.data.accuracy;
+            case 'hidden-figures':
                 return entry.data.accuracy;
             default:
                 return null;
@@ -314,6 +319,7 @@ export class ScoreManager {
             { key: 'nback', unit: '', label: 'Best Level', format: v => v + '-back' },
             { key: 'corsi', unit: '', label: 'Best Span', format: v => '' + v },
             { key: 'mental-rotation', unit: '%', label: 'Best Accuracy', format: v => v + '%' },
+            { key: 'hidden-figures', unit: '%', label: 'Best Accuracy', format: v => v + '%' },
         ];
 
         ALL_GAMES.forEach(g => {
@@ -352,6 +358,7 @@ export class ScoreManager {
             { key: 'nback', name: 'N-Back', metric: 'Avg Max Level', unit: '', color: '#00bcd4', format: v => v.toFixed(1) },
             { key: 'corsi', name: 'Corsi', metric: 'Avg Max Span', unit: '', color: '#4f8cff', format: v => v.toFixed(1) },
             { key: 'mental-rotation', name: 'Mental Rotation', metric: 'Avg Accuracy', unit: '%', color: '#4f8cff', format: v => Math.round(v) + '%' },
+            { key: 'hidden-figures', name: 'Hidden Figures', metric: 'Avg Accuracy', unit: '%', color: '#4f8cff', format: v => Math.round(v) + '%' },
         ];
 
         games.forEach(g => {
@@ -430,7 +437,8 @@ export class ScoreManager {
             'trails-b': 'Trails B', 'card-sort': 'Card Sort', tower: 'Tower',
             'symbol-digit': 'Symbol Digit', 'word-list': 'Word List', cpt: 'CPT',
             'digit-span': 'Digit Span', nback: 'N-Back', corsi: 'Corsi',
-            'mental-rotation': 'Mental Rotation'
+            'mental-rotation': 'Mental Rotation',
+            'hidden-figures': 'Hidden Figures'
         };
 
         history.forEach(entry => {

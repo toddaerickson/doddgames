@@ -836,6 +836,62 @@ a.card-link { text-decoration: none; color: inherit; }
 .mrot-btn:hover { border-color: var(--accent); }
 .mrot-btn:active { background: var(--accent-soft); }
 
+/* ═══════════════════════════════════════════
+   HIDDEN FIGURES
+   A small target above a 2×2 grid of candidate complex figures. Shapes
+   render as stroked SVG outlines so the embedded target is visible
+   inside the overlapping lines of the correct panel. Feedback flashes
+   the chosen panel's border.
+   ═══════════════════════════════════════════ */
+.hf-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    flex: 1;
+    width: 100%;
+}
+
+.hf-target-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.hf-target {
+    width: 96px;
+    height: 96px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 8px;
+}
+
+.hf-candidates {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: min(90vw, 520px);
+}
+
+.hf-candidate {
+    aspect-ratio: 1 / 1;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    padding: 10px;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.hf-candidate:hover { border-color: var(--accent); }
+.hf-candidate.tapped { background: var(--accent-soft); }
+.hf-candidate.feedback-correct { border-color: var(--good); }
+.hf-candidate.feedback-wrong { border-color: var(--bad); }
+
 
 .nback-grid.feedback-fa { border-color: var(--bad); animation: shake 0.3s; }
 

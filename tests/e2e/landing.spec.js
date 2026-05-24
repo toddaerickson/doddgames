@@ -8,7 +8,7 @@ const BRAIN_GAMES = [
     'Tetris', 'Trail Making B', 'Card Sort', 'Tower',
     'Stroop', 'Go / No-Go', 'AX-CPT',
     'Word List', 'Digit Span', 'N-Back', 'Corsi Block-Tapping',
-    'Mental Rotation',
+    'Mental Rotation', 'Hidden Figures',
 ];
 
 test.describe('Landing page', () => {

@@ -289,6 +289,17 @@
                     <canvas class="card-sparkline" width="80" height="24"></canvas>
                 </div>
             </div>
+            <div class="card" onclick="app.startGame('hidden-figures')">
+                <div class="icon">&#128270;</div>
+                <h2>Hidden Figures</h2>
+                <p>Find which of four complex figures contains the target shape. Witkin's classic disembedding paradigm.</p>
+                <div class="duration">5 minutes &middot; Disembedding</div>
+                <div class="card-best" id="card-best-hidden-figures">
+                    <span class="best-label">Best:</span>
+                    <span class="best-value">--</span>
+                    <canvas class="card-sparkline" width="80" height="24"></canvas>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -763,6 +774,35 @@
         <div class="mrot-buttons">
             <button class="mrot-btn" id="mrot-same-btn">Same (S)</button>
             <button class="mrot-btn" id="mrot-mirror-btn">Mirror (M)</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ HIDDEN FIGURES ═══════════ -->
+<!-- Visuospatial Reasoning — Witkin disembedding; pick which complex figure contains the target. -->
+<div id="hidden-figures-screen" class="game-screen">
+    <div class="top-bar">
+        <button class="back-btn" onclick="app.goHome()">&#8592; Back</button>
+        <h2>Hidden Figures</h2>
+        <div class="timer-display" id="hidden-figures-timer" role="timer" aria-live="off" aria-label="Time remaining">5:00</div>
+        <button class="fullscreen-btn" id="fs-btn-hidden-figures" title="Fullscreen" aria-label="Toggle fullscreen">&#x26F6;</button>
+    </div>
+    <div class="stats-row">
+        <div class="stat"><div class="label">Trials</div><div class="value" id="hf-trial" role="status" aria-live="polite">0</div></div>
+        <div class="stat"><div class="label">Correct</div><div class="value" id="hf-correct" role="status" aria-live="polite">0</div></div>
+        <div class="stat"><div class="label">Accuracy</div><div class="value" id="hf-accuracy" role="status" aria-live="polite">--</div></div>
+        <div class="stat"><div class="label">Avg RT</div><div class="value" id="hf-rt" role="status" aria-live="polite">--</div></div>
+    </div>
+    <p class="schulte-instruction">Which figure contains this shape? Click a panel or press <strong>1</strong>–<strong>4</strong>.</p>
+    <div class="hf-area">
+        <div class="hf-target-wrap">
+            <div class="hf-target" id="hf-target"></div>
+        </div>
+        <div class="hf-candidates">
+            <button class="hf-candidate" id="hf-c0" data-idx="0" aria-label="Candidate 1"></button>
+            <button class="hf-candidate" id="hf-c1" data-idx="1" aria-label="Candidate 2"></button>
+            <button class="hf-candidate" id="hf-c2" data-idx="2" aria-label="Candidate 3"></button>
+            <button class="hf-candidate" id="hf-c3" data-idx="3" aria-label="Candidate 4"></button>
         </div>
     </div>
 </div>
