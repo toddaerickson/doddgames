@@ -11,9 +11,11 @@ const EMPTY = 0, BLACK = 1, WHITE = 2;
 const SIZE = 8;
 const DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 
+export { EMPTY, BLACK, WHITE, SIZE };
+
 // Positional weights — corners are extremely valuable, edges are good,
 // squares adjacent to corners (X-squares and C-squares) are dangerous
-const WEIGHTS = [
+export const WEIGHTS = [
     [100, -20,  10,  8,  8, 10, -20, 100],
     [-20, -40,  -5, -5, -5, -5, -40, -20],
     [ 10,  -5,   4,  2,  2,  4,  -5,  10],
@@ -26,7 +28,7 @@ const WEIGHTS = [
 
 // AI search depth and randomness per level (1-10)
 // Lower levels add random noise to evaluation; higher levels search deeper
-const LEVELS = [
+export const LEVELS = [
     { depth: 1, noise: 60  },  // Level 1: Beginner — shallow, very noisy
     { depth: 1, noise: 30  },  // Level 2: Novice
     { depth: 2, noise: 20  },  // Level 3: Casual
@@ -41,24 +43,24 @@ const LEVELS = [
 
 // ── Board Logic ──────────────────────────────────────
 
-function createBoard() {
+export function createBoard() {
     const b = Array.from({ length: SIZE }, () => new Int8Array(SIZE));
     b[3][3] = WHITE; b[3][4] = BLACK;
     b[4][3] = BLACK; b[4][4] = WHITE;
     return b;
 }
 
-function copyBoard(b) {
+export function copyBoard(b) {
     return b.map(row => new Int8Array(row));
 }
 
-function opponent(color) {
+export function opponent(color) {
     return color === BLACK ? WHITE : BLACK;
 }
 
 /** Returns list of [row, col] positions that would be flipped by placing
  *  `color` at (r, c). Empty list means the move is invalid. */
-function getFlips(board, r, c, color) {
+export function getFlips(board, r, c, color) {
     if (board[r][c] !== EMPTY) return [];
     const opp = opponent(color);
     const flips = [];
@@ -79,7 +81,7 @@ function getFlips(board, r, c, color) {
 }
 
 /** Returns all valid moves for `color` as [[row, col], ...]. */
-function getValidMoves(board, color) {
+export function getValidMoves(board, color) {
     const moves = [];
     for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
@@ -92,7 +94,7 @@ function getValidMoves(board, color) {
 }
 
 /** Apply a move and return [newBoard, flippedPositions]. */
-function applyMove(board, r, c, color) {
+export function applyMove(board, r, c, color) {
     const flips = getFlips(board, r, c, color);
     const nb = copyBoard(board);
     nb[r][c] = color;
@@ -102,7 +104,7 @@ function applyMove(board, r, c, color) {
     return [nb, flips];
 }
 
-function countDiscs(board) {
+export function countDiscs(board) {
     let black = 0, white = 0;
     for (let r = 0; r < SIZE; r++)
         for (let c = 0; c < SIZE; c++) {
@@ -112,7 +114,7 @@ function countDiscs(board) {
     return { black, white };
 }
 
-function isGameOver(board) {
+export function isGameOver(board) {
     return getValidMoves(board, BLACK).length === 0 &&
            getValidMoves(board, WHITE).length === 0;
 }
@@ -121,7 +123,7 @@ function isGameOver(board) {
 
 /** Evaluate the board from `color`'s perspective.
  *  Combines positional weight, disc count, mobility, and corner control. */
-function evaluate(board, color) {
+export function evaluate(board, color) {
     const opp = opponent(color);
     let posScore = 0;
     let myDiscs = 0, oppDiscs = 0;
@@ -162,7 +164,7 @@ function evaluate(board, color) {
 
 /** Minimax with alpha-beta pruning.
  *  `noise` adds random perturbation to leaf evaluations (makes AI weaker). */
-function minimax(board, depth, alpha, beta, maximizing, aiColor, noise = 0) {
+export function minimax(board, depth, alpha, beta, maximizing, aiColor, noise = 0) {
     const color = maximizing ? aiColor : opponent(aiColor);
     const moves = getValidMoves(board, color);
 
@@ -212,7 +214,7 @@ function minimax(board, depth, alpha, beta, maximizing, aiColor, noise = 0) {
     }
 }
 
-function aiChooseMove(board, aiColor, level) {
+export function aiChooseMove(board, aiColor, level) {
     const config = LEVELS[level - 1] || LEVELS[5];
     const { move } = minimax(board, config.depth, -Infinity, Infinity, true, aiColor, config.noise);
     return move;
@@ -797,4 +799,9 @@ class ReversiApp {
 
 // ── Init ─────────────────────────────────────────────
 
-new ReversiApp();
+// Only boot the UI when the module is loaded against a real page that has
+// the entry-point markup. Lets the engine functions be imported by unit
+// tests without instantiating the DOM-bound controller.
+if (typeof document !== 'undefined' && document.getElementById('btn-play')) {
+    new ReversiApp();
+}
