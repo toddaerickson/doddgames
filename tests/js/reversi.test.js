@@ -4,6 +4,7 @@ import {
     createBoard, copyBoard, opponent,
     getFlips, getValidMoves, applyMove, countDiscs,
     isGameOver, evaluate, minimax, aiChooseMove,
+    countStableDiscs,
 } from '../../reversi/app.js';
 
 function emptyBoard() {
@@ -174,6 +175,77 @@ describe('Reversi: evaluate', () => {
         const score = evaluate(b, BLACK);
         // 60 vs 4 = +56 disc diff → +560 just from material in endgame mode.
         expect(score).toBeGreaterThan(400);
+    });
+});
+
+describe('Reversi: countStableDiscs (corner-anchored stable detection)', () => {
+    test('empty board has zero stable discs for either color', () => {
+        expect(countStableDiscs(emptyBoard(), BLACK)).toBe(0);
+        expect(countStableDiscs(emptyBoard(), WHITE)).toBe(0);
+    });
+
+    test('a single owned corner counts as one stable disc', () => {
+        const b = emptyBoard();
+        b[0][0] = BLACK;
+        expect(countStableDiscs(b, BLACK)).toBe(1);
+        expect(countStableDiscs(b, WHITE)).toBe(0);
+    });
+
+    test('a corner plus a contiguous edge run of the same color is fully stable', () => {
+        const b = emptyBoard();
+        b[0][0] = BLACK;
+        b[0][1] = BLACK;
+        b[0][2] = BLACK;
+        b[1][0] = BLACK;
+        // Row run: (0,0), (0,1), (0,2)  →  3 along the top edge.
+        // Col run: (0,0), (1,0)          →  2 down the left edge.
+        // Corner counted once in the Set, total stable = 4.
+        expect(countStableDiscs(b, BLACK)).toBe(4);
+    });
+
+    test('a gap breaks the run; only the contiguous prefix is stable', () => {
+        const b = emptyBoard();
+        b[0][0] = BLACK;
+        b[0][1] = BLACK;
+        b[0][2] = WHITE;     // breaks the row run for BLACK
+        b[0][3] = BLACK;     // not anchored, not counted
+        expect(countStableDiscs(b, BLACK)).toBe(2);
+    });
+
+    test('a full edge with both corners owned counts each disc exactly once', () => {
+        const b = emptyBoard();
+        for (let c = 0; c < SIZE; c++) b[0][c] = BLACK;
+        // Both top corners anchor the full top edge; without de-duplication
+        // a naive count would return 16.
+        expect(countStableDiscs(b, BLACK)).toBe(8);
+    });
+
+    test('opposing colors do not interfere with each other', () => {
+        const b = emptyBoard();
+        b[0][0] = BLACK;
+        b[0][1] = BLACK;
+        b[7][7] = WHITE;
+        b[7][6] = WHITE;
+        expect(countStableDiscs(b, BLACK)).toBe(2);
+        expect(countStableDiscs(b, WHITE)).toBe(2);
+    });
+});
+
+describe('Reversi: evaluate prefers stability', () => {
+    test('a position with a stable edge run beats the same disc count without it', () => {
+        // A: Black has the corner and one anchored edge disc.
+        const a = emptyBoard();
+        a[0][0] = BLACK;
+        a[0][1] = BLACK;
+        a[3][3] = WHITE; a[3][4] = BLACK; a[4][3] = BLACK; a[4][4] = WHITE;
+
+        // B: Black has the same disc count but in non-stable positions.
+        const b = emptyBoard();
+        b[3][1] = BLACK;
+        b[4][1] = BLACK;
+        b[3][3] = WHITE; b[3][4] = BLACK; b[4][3] = BLACK; b[4][4] = WHITE;
+
+        expect(evaluate(a, BLACK)).toBeGreaterThan(evaluate(b, BLACK));
     });
 });
 
