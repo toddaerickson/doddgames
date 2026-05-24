@@ -121,8 +121,40 @@ export function isGameOver(board) {
 
 // ── AI ───────────────────────────────────────────────
 
+/** Count discs guaranteed never to flip for the rest of the game.
+ *
+ *  A complete stable-disc detector is non-trivial, but the dominant case is
+ *  easy to capture: any disc reachable from a same-color corner by walking
+ *  contiguously along the corner's row or column is permanently anchored
+ *  (the corner can never flip, and an unbroken run of same-color discs
+ *  between the corner and the next colored disc has no sandwich path).
+ *
+ *  Use a Set keyed by (r * SIZE + c) so an edge owned at both corners
+ *  counts each disc exactly once instead of twice.
+ */
+export function countStableDiscs(board, color) {
+    const N = SIZE - 1;
+    const corners = [[0, 0], [0, N], [N, 0], [N, N]];
+    const stable = new Set();
+    for (const [cr, cc] of corners) {
+        if (board[cr][cc] !== color) continue;
+        const rowDir = cc === 0 ? 1 : -1;
+        for (let c = cc; c >= 0 && c < SIZE; c += rowDir) {
+            if (board[cr][c] === color) stable.add(cr * SIZE + c);
+            else break;
+        }
+        const colDir = cr === 0 ? 1 : -1;
+        for (let r = cr; r >= 0 && r < SIZE; r += colDir) {
+            if (board[r][cc] === color) stable.add(r * SIZE + cc);
+            else break;
+        }
+    }
+    return stable.size;
+}
+
 /** Evaluate the board from `color`'s perspective.
- *  Combines positional weight, disc count, mobility, and corner control. */
+ *  Combines positional weight, disc count, mobility, corner control, and
+ *  corner-anchored stable-disc count (discs that physically cannot flip). */
 export function evaluate(board, color) {
     const opp = opponent(color);
     let posScore = 0;
@@ -153,13 +185,17 @@ export function evaluate(board, color) {
         else if (board[cr][cc] === opp) cornerScore -= 25;
     }
 
+    // Stable discs — guaranteed material. Weight per stable disc is higher
+    // than per non-stable disc because stable discs are unflippable.
+    const stableScore = (countStableDiscs(board, color) - countStableDiscs(board, opp)) * 12;
+
     // In endgame (few empty squares), disc count matters most
     const totalDiscs = myDiscs + oppDiscs;
     if (totalDiscs > 55) {
-        return (myDiscs - oppDiscs) * 10 + cornerScore;
+        return (myDiscs - oppDiscs) * 10 + cornerScore + stableScore;
     }
 
-    return posScore + mobilityScore + cornerScore;
+    return posScore + mobilityScore + cornerScore + stableScore;
 }
 
 /** Minimax with alpha-beta pruning.
