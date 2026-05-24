@@ -4,7 +4,7 @@ A unified game platform combining cognitive assessment brain games with strategy
 
 ## What's Inside
 
-### Brain Games (15 neuropsychological assessments)
+### Brain Games (16 neuropsychological assessments)
 
 Organized into four cognitive domains, each game runs as a 5-minute timed session:
 
@@ -14,7 +14,7 @@ Organized into four cognitive domains, each game runs as a 5-minute timed sessio
 | **Executive Function** | Tetris, Trail Making B, Card Sort, Tower of London |
 | **Inhibitory Control** | Stroop Test, Go/No-Go, CPT |
 | **Memory** | Word List Learning, Digit Span, N-Back, Corsi Block-Tapping |
-| **Visuospatial Reasoning** | Mental Rotation |
+| **Visuospatial Reasoning** | Mental Rotation, Hidden Figures |
 
 Includes a **Cognitive Profile** dashboard with radar charts, within-user z-scores, pattern matching against reference profiles, and retest tracking.
 
@@ -79,7 +79,7 @@ doddgames/
     scores.js             Score manager (talks to /api/scores)
     profile.js            Cognitive profile dashboard
     audio.js              Sound effects
-    games/                15 brain game modules
+    games/                16 brain game modules
   reversi/
     index.html              Reversi game page
     styles.css              Reversi styles

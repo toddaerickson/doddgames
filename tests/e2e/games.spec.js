@@ -20,6 +20,7 @@ const GAMES = [
     { key: 'nback',            name: 'N-Back' },
     { key: 'corsi',            name: 'Corsi Block-Tapping' },
     { key: 'mental-rotation',  name: 'Mental Rotation' },
+    { key: 'hidden-figures',   name: 'Hidden Figures' },
 ];
 
 async function dismissAuth(page) {

@@ -75,6 +75,7 @@ export class ProfileManager {
             ],
             'Visuospatial Reasoning': [
                 { key: 'mental-rotation', extract: d => d.accuracy, higherIsBetter: true },
+                { key: 'hidden-figures', extract: d => d.accuracy, higherIsBetter: true },
             ],
         };
 

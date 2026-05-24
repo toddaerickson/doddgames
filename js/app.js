@@ -30,6 +30,7 @@ import { DigitSpanGame } from './games/digit-span.js';
 import { NBackGame } from './games/nback.js';
 import { CorsiGame } from './games/corsi.js';
 import { MentalRotationGame } from './games/mental-rotation.js';
+import { HiddenFiguresGame } from './games/hidden-figures.js';
 import { ProfileManager } from './profile.js';
 
 class App {
@@ -58,6 +59,7 @@ class App {
         this.nback = new NBackGame(this);
         this.corsi = new CorsiGame(this);
         this.mentalRotation = new MentalRotationGame(this);
+        this.hiddenFigures = new HiddenFiguresGame(this);
         this.profile = new ProfileManager(this.scores);
 
         this._wasRunningBeforeHide = false;
@@ -78,6 +80,7 @@ class App {
             'nback': this.nback,
             'corsi': this.corsi,
             'mental-rotation': this.mentalRotation,
+            'hidden-figures': this.hiddenFigures,
         };
 
         // Sound toggle
