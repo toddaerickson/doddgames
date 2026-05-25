@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
-import { MentalRotationGame } from '../../js/games/mental-rotation.js';
+import { MentalRotationGame, shapeCenter } from '../../js/games/mental-rotation.js';
 
 function makeApp() {
     return {
@@ -28,6 +28,90 @@ function seedDOM() {
     `;
 }
 
+// ── Chirality verifier ───────────────────────────────────────────────────
+// A shape is chiral iff its mirror is not equivalent to any rotation of
+// itself. Equivalence here is vertex-set equality with float tolerance,
+// since polygons trace the same outline under any starting vertex or
+// winding direction.
+
+function parsePolygon(pointsStr) {
+    return pointsStr.split(/\s+/).filter(Boolean).map(p => p.split(',').map(Number));
+}
+
+function mirrorAcrossX(verts, cx) {
+    return verts.map(([x, y]) => [2 * cx - x, y]);
+}
+
+function rotatePoints(verts, angleDeg, [cx, cy]) {
+    const rad = (angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    return verts.map(([x, y]) => {
+        const dx = x - cx;
+        const dy = y - cy;
+        return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos];
+    });
+}
+
+function canonicalSet(verts, eps = 0.01) {
+    return verts
+        .map(([x, y]) => [Math.round(x / eps) * eps, Math.round(y / eps) * eps])
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+function setsClose(a, b, tol = 0.5) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+        if (Math.abs(a[i][0] - b[i][0]) > tol) return false;
+        if (Math.abs(a[i][1] - b[i][1]) > tol) return false;
+    }
+    return true;
+}
+
+function isChiral(pointsStr) {
+    const verts = parsePolygon(pointsStr);
+    const [cx, cy] = shapeCenter(pointsStr);
+    const mirror = canonicalSet(mirrorAcrossX(verts, cx));
+    // Sweep at fine angle granularity (5°) to catch near-symmetric cases.
+    for (let angle = 0; angle < 360; angle += 5) {
+        const rotated = canonicalSet(rotatePoints(verts, angle, [cx, cy]));
+        if (setsClose(mirror, rotated)) return false;
+    }
+    return true;
+}
+
+// ── Shape library chirality ─────────────────────────────────────────────
+
+describe('MentalRotationGame: shape library is fully chiral', () => {
+    const g = new MentalRotationGame(makeApp());
+
+    test('library has at least 14 shapes', () => {
+        expect(g.SHAPES.length).toBeGreaterThanOrEqual(14);
+    });
+
+    for (const [i, shape] of g.SHAPES.entries()) {
+        test(`shape #${i} is chiral`, () => {
+            expect(isChiral(shape)).toBe(true);
+        });
+    }
+
+    test('shapeCenter is the bounding-box midpoint', () => {
+        const [cx, cy] = shapeCenter('10,20 30,20 30,80 90,80');
+        expect(cx).toBe(50);  // (10 + 90) / 2
+        expect(cy).toBe(50);  // (20 + 80) / 2
+    });
+
+    test('CENTERS array matches SHAPES length and content', () => {
+        expect(g.CENTERS.length).toBe(g.SHAPES.length);
+        for (let i = 0; i < g.SHAPES.length; i++) {
+            const [cx, cy] = shapeCenter(g.SHAPES[i]);
+            expect(g.CENTERS[i]).toEqual([cx, cy]);
+        }
+    });
+});
+
+// ── Existing response-scoring tests ─────────────────────────────────────
+
 describe('MentalRotationGame: response scoring', () => {
     let g;
     beforeEach(() => {
@@ -36,6 +120,7 @@ describe('MentalRotationGame: response scoring', () => {
         g.phase = 'stimulus';
         g.stimulusOnset = performance.now() - 400;
         g.currentShape = g.SHAPES[0];
+        g.currentCenter = g.CENTERS[0];
         g.currentAngle = 90;
         vi.spyOn(globalThis, 'setTimeout').mockImplementation(() => 0);
     });
@@ -110,7 +195,6 @@ describe('MentalRotationGame: Shepard slope (RT vs angle)', () => {
     });
 
     test('linearly rising RT with angle yields positive slope', () => {
-        // 30→600, 60→700, 90→800, 120→900, 150→1000, 180→1100  → slope = 100/30
         for (const [a, ms] of [[30, 600], [60, 700], [90, 800], [120, 900], [150, 1000], [180, 1100]]) {
             g.rtByAngle[a] = { n: 1, sum: ms };
         }
@@ -179,6 +263,7 @@ describe('MentalRotationGame: trial setup randomness', () => {
             expect(g.SHAPES).toContain(g.currentShape);
             expect(g.ANGLES).toContain(g.currentAngle);
             expect(typeof g.currentMirror).toBe('boolean');
+            expect(g.currentCenter).toHaveLength(2);
         }
     });
 });
