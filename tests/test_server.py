@@ -340,6 +340,16 @@ def test_index_response_is_no_cache(client):
     assert "no-cache" in resp.headers.get("Cache-Control", "")
 
 
+def test_index_response_is_no_store(client):
+    """HTML must never be cached by any layer (browser, proxy, CDN). The
+    asset URLs inside carry ?v=<sha> cache-busting, but the HTML itself
+    has to be fetched fresh or stale ?v= tokens get pinned client-side."""
+    resp = client.get("/")
+    cc = resp.headers.get("Cache-Control", "")
+    assert "no-store" in cc
+    assert resp.headers.get("Pragma") == "no-cache"
+
+
 def test_css_response_is_no_cache(client):
     resp = client.get("/css/styles.css")
     assert resp.status_code == 200

@@ -157,9 +157,20 @@ def _no_cache(resp):
     return resp
 
 
+def _no_store(resp):
+    """Strongest cache directive: forbid every layer (browsers, proxies,
+    CDNs) from storing the response. Used on HTML so the page is always
+    fetched fresh — the asset URLs inside still carry ?v=<sha> for the
+    JS/CSS, but the HTML envelope itself must never be served stale."""
+    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    resp.headers['Pragma'] = 'no-cache'
+    resp.headers['Expires'] = '0'
+    return resp
+
+
 @app.route('/')
 def doddgames_index():
-    return _no_cache(Response(INDEX_HTML, mimetype='text/html'))
+    return _no_store(Response(INDEX_HTML, mimetype='text/html'))
 
 
 @app.route('/manifest.json')
@@ -191,7 +202,7 @@ def doddgames_js(path):
 
 @app.route('/reversi/')
 def reversi_index():
-    return _no_cache(Response(REVERSI_HTML, mimetype='text/html'))
+    return _no_store(Response(REVERSI_HTML, mimetype='text/html'))
 
 
 @app.route('/reversi/<path:path>')
