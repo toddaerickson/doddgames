@@ -4,8 +4,8 @@
   "description": "Cognitive assessment brain games, Reversi, and Rummy 5000",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a1a",
-  "theme_color": "#0a0a1a",
+  "background_color": "#111316",
+  "theme_color": "#111316",
   "orientation": "any",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
