@@ -368,3 +368,51 @@ def test_reversi_index_has_versioned_assets(client):
     # Reversi loads its own styles.css and app.js relative to /reversi/.
     assert '.css?v=' in body
     assert '.js?v=' in body
+
+
+def test_manifest_response_is_no_cache(client):
+    """manifest.json drives PWA splash/theme colors. If it inherits Flask's
+    default Cache-Control: public, max-age=43200 (12h), color changes are
+    invisible to returning users until the cache naturally expires."""
+    resp = client.get("/manifest.json")
+    assert resp.status_code == 200
+    assert "no-cache" in resp.headers.get("Cache-Control", "")
+
+
+def test_rummy_index_is_no_store(client):
+    """The Rummy HTML envelope embeds ?v=<sha> tokens for cards.js/cards.css.
+    A cached HTML page pins users to old asset versions just like the main /
+    route would — must use the same no-store policy."""
+    resp = client.get("/rummy5000/")
+    assert resp.status_code == 200
+    cc = resp.headers.get("Cache-Control", "")
+    assert "no-store" in cc
+
+
+def test_static_asset_request_does_not_set_session_cookie(client):
+    """Static assets must not carry Set-Cookie / Vary: Cookie — otherwise any
+    shared cache (CDN, proxy) keys by cookie and per-user fragmentation
+    defeats the ?v=<sha> URL versioning. The before_request hook is gated by
+    endpoint allowlist; this test pins that allowlist behavior."""
+    resp = client.get("/css/styles.css")
+    assert resp.status_code == 200
+    # Werkzeug stores all Set-Cookie values; check that none were emitted.
+    cookies = resp.headers.get_all("Set-Cookie")
+    assert cookies == [], f"static asset emitted Set-Cookie: {cookies}"
+
+
+def test_manifest_request_does_not_set_session_cookie(client):
+    resp = client.get("/manifest.json")
+    assert resp.status_code == 200
+    cookies = resp.headers.get_all("Set-Cookie")
+    assert cookies == [], f"manifest.json emitted Set-Cookie: {cookies}"
+
+
+def test_html_request_still_sets_session_cookie(client):
+    """Sanity check: the gate must not break the actual auth/session flow on
+    pages that do need a session — / still emits the permanent session
+    cookie so the 365-day expiry takes effect."""
+    resp = client.get("/")
+    assert resp.status_code == 200
+    cookies = resp.headers.get_all("Set-Cookie")
+    assert any("session=" in c for c in cookies)

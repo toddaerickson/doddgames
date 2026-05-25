@@ -103,9 +103,30 @@ def _migrate_db():
 
 _migrate_db()
 
-# Mark every request's session as permanent so the cookie gets the long expiry
+# Endpoints that serve immutable/cache-friendly static assets — touching the
+# session on these requests emits a Set-Cookie + Vary: Cookie on every CSS/JS
+# response, which fragments any shared cache (CDN, ISP proxy) per-cookie and
+# defeats the ?v=<sha> URL versioning. The endpoint allowlist is preferable to
+# a path-prefix check because it stays in sync with the @app.route decorators.
+_STATIC_ENDPOINTS = frozenset({
+    'doddgames_css',
+    'doddgames_js',
+    'reversi_static',
+    'manifest',
+    'icon_192',
+    'icon_512',
+    'rummy.static',
+    'health_check',
+})
+
+
+# Mark every request's session as permanent so the cookie gets the long expiry.
+# Skipped for static-asset endpoints (see _STATIC_ENDPOINTS above) so they
+# remain pure-GET responses without Set-Cookie / Vary: Cookie.
 @app.before_request
 def make_session_permanent():
+    if request.endpoint in _STATIC_ENDPOINTS:
+        return
     session.permanent = True
 
 # Mount Rummy 5000 blueprint
@@ -175,7 +196,7 @@ def doddgames_index():
 
 @app.route('/manifest.json')
 def manifest():
-    return send_from_directory(DODDGAMES_ROOT, 'manifest.json')
+    return _no_cache(send_from_directory(DODDGAMES_ROOT, 'manifest.json'))
 
 
 @app.route('/icon-192.png')

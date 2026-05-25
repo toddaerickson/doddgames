@@ -127,8 +127,14 @@ def _rummy_no_cache(response):
 
 @rummy_bp.route('/')
 def index():
+    """The HTML envelope must never be served stale by any layer (browser,
+    proxy, CDN) — the embedded ?v=<sha> asset URLs are what keep cards.js /
+    cards.css fresh, and a cached HTML page pins users to old ?v= tokens.
+    Mirrors the no-store policy on the main app's / and /reversi/ routes."""
     resp = make_response(render_template('index.html', version=VERSION))
-    resp.headers['Cache-Control'] = 'no-cache, must-revalidate'
+    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    resp.headers['Pragma'] = 'no-cache'
+    resp.headers['Expires'] = '0'
     return resp
 
 
