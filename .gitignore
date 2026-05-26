@@ -1,7 +1,12 @@
 # Dev/build artifacts
 _tmp_parts/
 backups/
-.claude/
+
+# Claude Code: keep project-level hook & settings, ignore personal/state
+.claude/settings.local.json
+.claude/cache/
+.claude/state/
+.claude/projects/
 
 # Legacy single-file versions (kept locally, not in repo)
 DoddGames.html
