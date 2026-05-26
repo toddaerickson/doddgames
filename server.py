@@ -26,9 +26,18 @@ logger = logging.getLogger(__name__)
 # static_folder=None because we serve DoddGames static files via explicit routes
 # and Rummy 5000 static files via its own Blueprint
 app = Flask(__name__, static_folder=None)
-app.secret_key = os.environ.get('SECRET_KEY', 'doddgames-dev-key-change-in-production')
-if app.secret_key == 'doddgames-dev-key-change-in-production' and not app.debug:
-    logger.warning("SECRET_KEY is using the default value — set SECRET_KEY env var in production")
+_secret_key_env = os.environ.get('SECRET_KEY')
+_is_production = bool(os.environ.get('RAILWAY_ENVIRONMENT') or os.environ.get('HTTPS'))
+if not _secret_key_env:
+    if _is_production:
+        raise RuntimeError(
+            "SECRET_KEY environment variable is required in production "
+            "(detected via RAILWAY_ENVIRONMENT or HTTPS). Refusing to start "
+            "with the default dev key."
+        )
+    logger.warning("SECRET_KEY not set — using insecure dev fallback (development only)")
+    _secret_key_env = 'doddgames-dev-key-change-in-production'
+app.secret_key = _secret_key_env
 
 # Sessions persist for 365 days so users stay logged in across browser restarts
 app.config['SESSION_PERMANENT'] = True
