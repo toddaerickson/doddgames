@@ -358,9 +358,12 @@ class ReversiApp {
     }
 
     _bindBeforeUnload() {
+        // Modern browsers require returnValue to be set (in addition to
+        // preventDefault) for the confirmation dialog to appear.
         window.addEventListener('beforeunload', (e) => {
             if (this.gameActive && this.history.length > 0) {
                 e.preventDefault();
+                e.returnValue = '';
             }
         });
     }
