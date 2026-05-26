@@ -126,9 +126,14 @@ class App {
         this._pauseKeyHandler = (e) => this._handlePauseKey(e);
         document.addEventListener('keydown', this._pauseKeyHandler);
 
-        // Warn before navigating away during an active game
+        // Warn before navigating away during an active game.
+        // Modern browsers require returnValue to be set (in addition to
+        // preventDefault) for the confirmation dialog to appear.
         window.addEventListener('beforeunload', (e) => {
-            if (this.currentGame) e.preventDefault();
+            if (this.currentGame) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
         });
 
         const resumeBtn = document.getElementById('pause-resume-btn');
