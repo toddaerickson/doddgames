@@ -80,6 +80,12 @@ class App {
             document.getElementById('round-overlay').style.display = 'none';
             document.getElementById('gameover-overlay').style.display = 'none';
         }
+        // Refresh the Resume Game button whenever the menu is shown so a
+        // save made earlier in the session immediately surfaces it.
+        // Fire-and-forget: the screen transition shouldn't wait on the API.
+        if (id === 'menu') {
+            this._checkResume();
+        }
     }
 
     // ── Profile management ────────────────────────────
