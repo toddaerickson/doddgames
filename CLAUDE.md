@@ -18,11 +18,19 @@ python -m pytest rummy5000/tests/ -v
 python -m pytest rummy5000/tests/test_engine.py -v
 python -m pytest rummy5000/tests/test_engine.py::test_name -v
 
+# Lint (Python)
+ruff check .
+
+# JS unit tests (vitest) and end-to-end (Playwright)
+npm ci
+npm test
+npm run test:e2e
+
 # Smoke test locally
 curl http://localhost:3000/health
 ```
 
-No linter/formatter is configured. CI (`.github/workflows/ci.yml`) runs only the Rummy 5000 pytest suite. Note: CI's `push` trigger targets `master`, but the default branch is `main` — only `pull_request` events currently exercise CI.
+CI (`.github/workflows/ci.yml`) runs three jobs on `pull_request` and on `push` to `main`: `pytest` (Rummy 5000 backend + `ruff check`), `vitest` (JS unit tests), and `e2e` (Playwright).
 
 ## Architecture
 
