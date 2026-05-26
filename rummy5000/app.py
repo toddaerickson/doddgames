@@ -40,6 +40,13 @@ def init_db():
     schema_path = os.path.join(os.path.dirname(__file__), 'db', 'schema.sql')
     with open(schema_path) as f:
         conn.executescript(f.read())
+    # Idempotent migration: add client_id to games for pre-existing databases.
+    # Used to scope guest saves to the Flask session that created them so two
+    # visitors sharing a browser don't resume each other's games.
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(games)").fetchall()}
+    if 'client_id' not in cols:
+        conn.execute("ALTER TABLE games ADD COLUMN client_id TEXT")
+        conn.commit()
     conn.close()
 
 profiles = ProfileModel(DB_PATH)
@@ -205,7 +212,10 @@ def new_game():
 
     sid = _session_id()
     profile_id = session.get('profile_id')
-    game_db_id = history.create_game(profile_id, difficulty, target_score)
+    # Pass sid as client_id for guest games so they're scoped to this browser
+    # session and other visitors can't resume them.
+    game_db_id = history.create_game(profile_id, difficulty, target_score,
+                                     client_id=sid if profile_id is None else None)
 
     active_games[sid] = {
         'engine': engine,
@@ -411,7 +421,8 @@ def save_game():
 def resume_game():
     """Resume a previously saved game."""
     profile_id = session.get('profile_id')
-    saved = history.get_saved_game(profile_id)
+    sid = _session_id()
+    saved = history.get_saved_game(profile_id, client_id=sid)
     if not saved or not saved.get('saved_state'):
         return jsonify({'error': 'No saved game found'}), 404
 
@@ -423,7 +434,6 @@ def resume_game():
         ai.known_cards = set(state.get('_ai_known_cards', []))
         ai.player_picked = list(state.get('_ai_player_picked', []))
 
-        sid = _session_id()
         active_games[sid] = {
             'engine': engine,
             'ai': ai,
@@ -441,7 +451,8 @@ def resume_game():
 def has_saved_game():
     """Check if a saved game exists for the active profile."""
     profile_id = session.get('profile_id')
-    saved = history.get_saved_game(profile_id)
+    sid = _session_id()
+    saved = history.get_saved_game(profile_id, client_id=sid)
     has_save = saved is not None and saved.get('saved_state') is not None
     return jsonify({'has_save': has_save})
 
