@@ -67,7 +67,19 @@ DoddGames and Rummy 5000 share one SQLite file (`DB_PATH` / `DATABASE_PATH` from
 `server.py:VALID_GAME_KEYS` is the allowlist enforced by `POST /api/scores` and `/api/scores/import`. Adding a new brain game (or any score-saving game) requires adding its key here, or score saves return HTTP 400.
 
 ### Authentication
-Sessions persist 365 days (permanent Flask cookie). Passwords hashed with werkzeug. Rate limiting on `/api/auth/register` and `/api/auth/login` (10 attempts per 5 min per IP). SECRET_KEY required in production (a default dev key is used otherwise, with a warning).
+Sessions persist 365 days (permanent Flask cookie). Passwords hashed with werkzeug. Rate limiting on `/api/auth/register` and `/api/auth/login` (10 attempts per 5 min per IP). `SECRET_KEY` is required in production: `server.py` refuses to start when `RAILWAY_ENVIRONMENT` or `HTTPS` is set without it, and falls back to a dev key locally with a warning.
+
+## Workflow rule: PR flow
+When asked to make a code change, follow this end-to-end:
+
+1. Develop on a new `claude/<slug>` branch.
+2. Commit with a clear, descriptive message.
+3. Push, and open the pull request **non-draft** (ready for review).
+4. Let CI run; if all checks go green, merge and clean up the local + remote branch.
+5. If CI fails, investigate and fix; do not merge.
+6. Move on to the next task, or prompt the user if the queue is empty.
+
+This applies whenever the user gives a code-change task without further instructions; explicit overrides ("create as draft", "don't merge") take precedence.
 
 ## Deploy (Railway)
 Dockerfile: Python 3.12-slim → gunicorn with 1 worker, 120s timeout.
