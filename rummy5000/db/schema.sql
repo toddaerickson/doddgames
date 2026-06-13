@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS profiles (
 CREATE TABLE IF NOT EXISTS games (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     profile_id    INTEGER REFERENCES profiles(id),
+    client_id     TEXT,
     difficulty    TEXT NOT NULL CHECK (difficulty IN ('easy', 'medium', 'hard')),
     target_score  INTEGER NOT NULL DEFAULT 5000,
     player_score  INTEGER NOT NULL DEFAULT 0,

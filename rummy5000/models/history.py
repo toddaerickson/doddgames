@@ -16,12 +16,12 @@ class HistoryModel:
     # ── Game CRUD ──────────────────────────────────────
 
     def create_game(self, profile_id: int | None, difficulty: str,
-                    target_score: int) -> int:
+                    target_score: int, client_id: str | None = None) -> int:
         with self._conn() as conn:
             cursor = conn.execute(
-                """INSERT INTO games (profile_id, difficulty, target_score, result)
-                   VALUES (?, ?, ?, 'in_progress')""",
-                (profile_id, difficulty, target_score)
+                """INSERT INTO games (profile_id, client_id, difficulty, target_score, result)
+                   VALUES (?, ?, ?, ?, 'in_progress')""",
+                (profile_id, client_id, difficulty, target_score)
             )
             conn.commit()
             return cursor.lastrowid
@@ -57,7 +57,8 @@ class HistoryModel:
             )
             conn.commit()
 
-    def get_saved_game(self, profile_id: int | None) -> dict | None:
+    def get_saved_game(self, profile_id: int | None,
+                       client_id: str | None = None) -> dict | None:
         with self._conn() as conn:
             if profile_id:
                 row = conn.execute(
@@ -65,11 +66,18 @@ class HistoryModel:
                        AND result = 'in_progress' ORDER BY started_at DESC LIMIT 1""",
                     (profile_id,)
                 ).fetchone()
-            else:
+            elif client_id:
+                # Guest mode: scope to the Flask session that owns this browser
+                # so visitors sharing a machine can't resume each other's games.
                 row = conn.execute(
                     """SELECT * FROM games WHERE profile_id IS NULL
-                       AND result = 'in_progress' ORDER BY started_at DESC LIMIT 1"""
+                       AND client_id = ? AND result = 'in_progress'
+                       ORDER BY started_at DESC LIMIT 1""",
+                    (client_id,)
                 ).fetchone()
+            else:
+                # No identity at all — nothing to resume.
+                return None
             return dict(row) if row else None
 
     # ── Round history ──────────────────────────────────
